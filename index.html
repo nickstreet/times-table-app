@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Maths Star — UK MTC Practice</title>
+  <meta name="theme-color" content="#162033" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Maths Star" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" />
+  <link id="pwaManifestLink" rel="manifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -65,6 +72,7 @@
     .topbar-wrap {
       background: var(--bg-header);
       border-bottom: 1.5px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
       position: sticky;
       top: 0;
       z-index: 40;
@@ -1167,6 +1175,23 @@
       }
     }
 
+    /* Install App Banner */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(59, 130, 246, 0.14) 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.4);
+      margin-top: 14px;
+    }
+
+    .install-banner.visible {
+      display: flex;
+    }
+
     .trophy-card {
       border-radius: 16px;
       padding: 14px;
@@ -1490,6 +1515,15 @@
           <span>Copy Shareable Setup Link</span>
         </button>
       </div>
+
+      <!-- Home Screen Install Banner (automatically hides once installed) -->
+      <div class="install-banner" id="installBanner">
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:900; font-size:0.9rem; color:#ffffff; margin-bottom:2px;" id="installBannerTitle">Install as Full-Screen App</div>
+          <div style="font-size:0.78rem; font-weight:700; color:#cbd5e1; line-height:1.35;" id="installBannerDesc">Add to your phone's home screen to hide the browser URL bar.</div>
+        </div>
+        <button class="btn btn-emerald" style="padding:9px 14px; font-size:0.84rem; flex-shrink:0;" id="btnInstallApp">Install</button>
+      </div>
     </main>
 
     <!-- GAME SETUP / SETTINGS VIEW -->
@@ -1682,14 +1716,19 @@
     <!-- TROPHY CUPBOARD VIEW -->
     <section class="view" id="viewTrophies">
       <div class="card">
-        <div>
-          <h2 style="margin:0 0 4px; font-size:1.4rem; display:flex; align-items:center; gap:8px;">
-            <svg class="icon-svg" style="width:22px;height:22px;color:var(--amber-bright);" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            <span>Trophy Cupboard</span>
-          </h2>
-          <p style="margin:0; font-size:0.83rem; font-weight:700; color:var(--text-muted);">
-            Earn badges for effort, comebacks, streaks, speed, and mastery!
-          </p>
+        <div class="setup-header" style="margin-bottom:12px;">
+          <div>
+            <div class="setup-title-row">
+              <svg class="icon-svg" style="width:22px;height:22px;color:var(--amber-bright);" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <h2>Trophy Cupboard</h2>
+            </div>
+            <p class="setup-sub">
+              Earn badges for effort, comebacks, streaks, speed, and mastery!
+            </p>
+          </div>
+          <button class="nav-pill close-pill" style="padding:7px 9px;" id="btnTrophiesCloseX" title="Close">
+            <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
         <div class="cupboard-stats-bar">
@@ -1698,6 +1737,21 @@
         </div>
 
         <div class="cupboard-grid" id="cupboardGrid"></div>
+
+        <div class="setting-switch-row" style="flex-direction:column; align-items:stretch; gap:10px; margin-top:16px;">
+          <div>
+            <strong style="display:block; font-size:0.9rem;">Progress Backup &amp; Transfer</strong>
+            <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted);">Copy your backup code to move stars, badges &amp; heatmap between browser tabs or a Home Screen app.</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn btn-outline" style="padding:10px 12px; font-size:0.84rem;" id="btnExportProgress">Copy Backup Code</button>
+            <button type="button" class="btn btn-outline" style="padding:10px 12px; font-size:0.84rem;" id="btnToggleImportBox">Restore Code</button>
+          </div>
+          <div id="importBoxWrap" style="display:none; flex-direction:column; gap:8px; margin-top:2px;">
+            <input type="text" class="permalink-input" id="importProgressInput" placeholder="Paste backup code here..." />
+            <button type="button" class="btn btn-emerald" style="padding:10px 14px; font-size:0.86rem;" id="btnApplyImport">Restore Progress</button>
+          </div>
+        </div>
 
         <button class="btn btn-primary btn-full" style="margin-top:16px;" id="btnTrophiesBack">Back to Main Menu</button>
       </div>
@@ -2270,40 +2324,26 @@
 
         const closeBtn = document.getElementById('btnCloseView');
         if (closeBtn) {
-          closeBtn.style.display = (id === 'viewHome' || id === 'viewSettings') ? 'none' : 'inline-flex';
+          closeBtn.style.display = (id === 'viewHome' || id === 'viewSettings' || id === 'viewTrophies') ? 'none' : 'inline-flex';
         }
 
         syncPauseBanner();
       }
 
-      function pauseGameIfActive() {
-        if (session.active && !session.paused) {
-          session.paused = true;
-          clearInterval(session.timerId);
-          clearTimeout(session.advanceId);
-          session.timerId = null;
-          session.advanceId = null;
-          if (!session.questionResolved) {
-            session.pausedElapsed += (performance.now() - session.qStartTime) / 1000;
-          }
-        }
-        syncPauseBanner();
-      }
-
-      function stopGameCompletely() {
-        session.active = false;
-        session.paused = false;
+      function pauseActiveGame() {
+        if (!session.active || session.paused) return;
+        session.paused = true;
         clearInterval(session.timerId);
         clearTimeout(session.advanceId);
-        session.timerId = null;
-        session.advanceId = null;
+        if (!session.questionResolved) {
+          session.pausedElapsed += (performance.now() - session.qStartTime) / 1000;
+        }
         syncPauseBanner();
       }
 
       function resumePausedGame() {
         if (!session.active || !session.paused) return;
         session.paused = false;
-        syncPauseBanner();
         switchView('viewGame');
         if (session.questionResolved) {
           advanceQuestion();
@@ -2313,69 +2353,84 @@
         }
       }
 
+      function stopAndDiscardSession() {
+        clearInterval(session.timerId);
+        clearTimeout(session.advanceId);
+        session.active = false;
+        session.paused = false;
+        session.questions = [];
+        syncPauseBanner();
+      }
+
       function syncPauseBanner() {
         const banner = document.getElementById('pauseBanner');
-        const onGameScreen = document.getElementById('viewGame').classList.contains('active');
-        if (session.active && session.paused && !onGameScreen) {
+        const gameVisible = document.getElementById('viewGame').classList.contains('active');
+        if (session.active && session.paused && !gameVisible) {
           document.getElementById('pauseInfoText').textContent =
-            `Question ${session.index + 1} of ${session.questions.length} • Score: ${session.score}`;
+            `Question ${Math.min(session.index + 1, session.questions.length)} of ${session.questions.length} • Score: ${session.score}`;
           banner.classList.add('visible');
         } else {
           banner.classList.remove('visible');
         }
       }
 
-      let toastTimeout = null;
+      // Toast helper
+      let toastTimer = null;
       function showToast(text) {
         const el = document.getElementById('toastMsg');
-        const label = document.getElementById('toastText');
-        if (label) label.textContent = text;
+        const txt = document.getElementById('toastText');
+        if (txt) txt.textContent = text;
         el.classList.add('visible');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => el.classList.remove('visible'), 2500);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), 2500);
       }
 
-      // Refresh Home screen labels
+      // Home UI refresh
       function refreshHomeUI() {
+        const stars = stats.totalStars || 0;
         document.getElementById('totalStarsLabel').textContent =
-          `Ready for Primary School MTC? • ${stats.totalStars || 0} ★`;
+          `Ready for Primary School MTC? • ${stars} ★`;
 
-        const unlockedCount = BADGE_CATALOG.filter(b => !!(stats.badges || {})[b.id]).length;
-        const navBadgeEl = document.getElementById('navBadgeCount');
-        if (navBadgeEl) {
-          navBadgeEl.textContent = `${unlockedCount}/${BADGE_CATALOG.length}`;
+        const unlockedMap = stats.badges || {};
+        const unlockedCount = BADGE_CATALOG.filter(b => !!unlockedMap[b.id]).length;
+        const badgePill = document.getElementById('navBadgeCount');
+        if (badgePill) {
+          badgePill.textContent = `${unlockedCount}/${BADGE_CATALOG.length}`;
         }
 
-        const hasHistory = Object.values(stats.facts || {}).some(rec => rec && rec.attempts > 0);
+        const hasHistory = Object.values(stats.facts || {}).some(f => f && f.attempts > 0);
         const heatmapBtn = document.getElementById('btnOpenHeatmap');
         if (heatmapBtn) {
           heatmapBtn.style.display = hasHistory ? 'inline-flex' : 'none';
         }
 
-        const tLabel = config.tables.join(', ') + 's';
-        const timeStr = config.timeLimit === 0 ? '∞ (no timer)' : `${config.timeLimit} seconds`;
+        const tablesStr = config.tables.length === 12
+          ? 'All 1–12'
+          : `${config.tables.join(', ')}s`;
+        const timeStr = config.timeLimit === 0 ? '∞' : `${config.timeLimit} seconds`;
         document.getElementById('homePresetDesc').innerHTML =
-          `Settings: <strong class="hl-amber">${tLabel}</strong> tables with <strong class="hl-amber">${timeStr}</strong> timer.`;
+          `Settings: <strong class="hl-amber">${tablesStr}</strong> tables with <strong class="hl-amber">${timeStr}</strong> timer.`;
         document.getElementById('homePlayCustomCta').textContent =
           `Play Practice Mode (${config.questionCount} Questions)`;
 
         const tricky = getNeedsPracticeFacts();
-        const sub = document.getElementById('trickySubtitle');
-        const desc = document.getElementById('trickyDesc');
-        const cta = document.getElementById('trickyCta');
+        const trickySub = document.getElementById('trickySubtitle');
+        const trickyDesc = document.getElementById('trickyDesc');
+        const trickyCta = document.getElementById('trickyCta');
+
         if (tricky.length > 0) {
-          const plannedCount = Math.min(config.questionCount, tricky.length <= 5 ? tricky.length * 2 : tricky.length);
-          sub.textContent = `${tricky.length} fact${tricky.length === 1 ? '' : 's'} flagged • ${plannedCount} questions`;
-          desc.innerHTML = 'Targets facts you got wrong, ran out of time on, or answered slowly (<strong class="hl-amber">&gt;5.5s</strong>).';
-          cta.textContent = `Practice Tricky Facts (${plannedCount} Questions)`;
+          trickySub.textContent = `Smart Focus • ${tricky.length} Tricky Fact${tricky.length === 1 ? '' : 's'}`;
+          trickyDesc.innerHTML =
+            `Targets the <strong class="hl-amber">${tricky.length} fact${tricky.length === 1 ? '' : 's'}</strong> you missed or answered slowly (<strong class="hl-amber">&gt;5.5s</strong>), 1–2× each.`;
+          trickyCta.textContent = `Practice ${tricky.length} Tricky Fact${tricky.length === 1 ? '' : 's'}`;
         } else {
-          sub.textContent = 'Smart Focus • All Caught Up';
-          desc.innerHTML = 'No slow or missed facts right now — play a round to spot any tricky ones.';
-          cta.textContent = 'Practice Tricky Facts';
+          trickySub.textContent = 'Smart Focus • All Caught Up';
+          trickyDesc.textContent = 'No slow or missed facts right now — play a round to spot any tricky ones.';
+          trickyCta.textContent = 'Practice Tricky Facts';
         }
       }
 
-      // Render Settings controls
+      // Settings Screen Renderer
       function renderSettings() {
         const grid = document.getElementById('tablesGrid');
         grid.innerHTML = '';
@@ -2385,140 +2440,148 @@
           btn.className = 'table-chip' + (config.tables.includes(n) ? ' selected' : '');
           btn.textContent = `${n}×`;
           btn.addEventListener('click', () => {
-            if (config.tables.includes(n)) {
-              if (config.tables.length > 1) {
-                config.tables = config.tables.filter(x => x !== n);
-              } else {
-                showToast('Select at least one times table');
+            playSound('tap');
+            const idx = config.tables.indexOf(n);
+            if (idx >= 0) {
+              if (config.tables.length === 1) {
+                showToast('Select at least 1 times table!');
+                return;
               }
+              config.tables.splice(idx, 1);
             } else {
-              config.tables = [...config.tables, n].sort((a, b) => a - b);
+              config.tables.push(n);
+              config.tables.sort((a, b) => a - b);
             }
-            renderSettings();
             saveConfig();
+            renderSettings();
           });
           grid.appendChild(btn);
         }
 
         document.querySelectorAll('#timeChoiceGrid .opt-pill').forEach(btn => {
-          btn.classList.toggle('selected', parseInt(btn.dataset.time, 10) === config.timeLimit);
+          const val = parseInt(btn.dataset.time, 10);
+          btn.classList.toggle('selected', val === config.timeLimit);
         });
 
         document.querySelectorAll('#countChoiceGrid .opt-pill').forEach(btn => {
-          btn.classList.toggle('selected', parseInt(btn.dataset.count, 10) === config.questionCount);
+          const val = parseInt(btn.dataset.count, 10);
+          btn.classList.toggle('selected', val === config.questionCount);
         });
 
         document.getElementById('chkShowHints').checked = !!config.showHints;
         refreshPermalinkField();
       }
 
-      function canonicalFactKey(a, b) {
-        return a <= b ? `${a}x${b}` : `${b}x${a}`;
+      // Question Deck Builder
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
       }
 
-      function buildQuestions(mode, cfg) {
+      function buildQuestionDeck(mode) {
         if (mode === 'tricky') {
-          const tricky = getNeedsPracticeFacts();
-          if (tricky.length > 0) {
-            const targetFacts = tricky.slice(0, cfg.questionCount);
-            const repeatsPerFact = targetFacts.length <= 5 ? 2 : 1;
-            const deck = [];
-
-            for (let pass = 0; pass < repeatsPerFact; pass++) {
-              const shuffled = [...targetFacts].sort(() => Math.random() - 0.5);
-              for (const item of shuffled) {
-                if (deck.length >= cfg.questionCount) break;
-                const useFlipped = pass === 1 && item.a !== item.b;
-                deck.push({
-                  a: useFlipped ? item.b : item.a,
-                  b: useFlipped ? item.a : item.b,
-                  answer: item.a * item.b,
-                  canonical: item.canonical
-                });
+          const trickyFacts = getNeedsPracticeFacts();
+          if (trickyFacts.length === 0) return [];
+          const deck = [];
+          trickyFacts.forEach(item => {
+            const copies = item.acc < 0.7 ? 2 : 1;
+            for (let c = 0; c < copies; c++) {
+              const flip = item.a !== item.b && c === 1;
+              deck.push({
+                a: flip ? item.b : item.a,
+                b: flip ? item.a : item.b,
+                canonical: item.canonical
+              });
+            }
+          });
+          shuffleArray(deck);
+          for (let i = 1; i < deck.length; i++) {
+            if (deck[i].canonical === deck[i - 1].canonical) {
+              const swapIdx = deck.findIndex((q, idx) => idx > i && q.canonical !== deck[i - 1].canonical);
+              if (swapIdx !== -1) {
+                [deck[i], deck[swapIdx]] = [deck[swapIdx], deck[i]];
               }
             }
-
-            for (let i = 1; i < deck.length; i++) {
-              if (deck[i].canonical === deck[i - 1].canonical) {
-                const swapIdx = deck.findIndex((q, idx) => idx > i && q.canonical !== deck[i - 1].canonical);
-                if (swapIdx !== -1) {
-                  [deck[i], deck[swapIdx]] = [deck[swapIdx], deck[i]];
-                }
-              }
-            }
-            return deck;
           }
+          return deck.slice(0, 20);
         }
 
-        const uniqueFacts = [];
-        const seen = new Set();
-        for (const t of cfg.tables) {
-          for (let m = 2; m <= 12; m++) {
-            const cKey = canonicalFactKey(t, m);
-            if (!seen.has(cKey)) {
-              seen.add(cKey);
+        const tables = mode === 'mtc'
+          ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+          : config.tables;
+        const targetCount = mode === 'mtc' ? 25 : config.questionCount;
+        const minFactor = mode === 'mtc' ? 2 : 1;
+
+        const poolMap = new Map();
+        tables.forEach(t => {
+          for (let m = minFactor; m <= 12; m++) {
+            const lo = Math.min(t, m);
+            const hi = Math.max(t, m);
+            const canonical = `${lo}x${hi}`;
+            if (!poolMap.has(canonical)) {
               const flip = t !== m && Math.random() < 0.5;
-              uniqueFacts.push({
+              poolMap.set(canonical, {
                 a: flip ? m : t,
                 b: flip ? t : m,
-                canonical: cKey
+                canonical
               });
             }
           }
-        }
+        });
 
-        const list = [];
-        let unusedPool = [...uniqueFacts].sort(() => Math.random() - 0.5);
-        let prevCanonical = '';
+        const uniquePool = Array.from(poolMap.values());
+        const deck = [];
+        let lastCanonical = '';
 
-        for (let i = 0; i < cfg.questionCount; i++) {
-          if (unusedPool.length === 0) {
-            unusedPool = [...uniqueFacts].sort(() => Math.random() - 0.5);
+        while (deck.length < targetCount) {
+          const batch = shuffleArray(uniquePool.map(item => {
+            const flip = item.a !== item.b && Math.random() < 0.5;
+            return {
+              a: flip ? item.b : item.a,
+              b: flip ? item.a : item.b,
+              canonical: item.canonical
+            };
+          }));
+
+          if (batch.length > 1 && batch[0].canonical === lastCanonical) {
+            const swapIdx = batch.findIndex(q => q.canonical !== lastCanonical);
+            if (swapIdx > 0) {
+              [batch[0], batch[swapIdx]] = [batch[swapIdx], batch[0]];
+            }
           }
 
-          let idx = unusedPool.findIndex(q => q.canonical !== prevCanonical);
-          if (idx === -1) idx = 0;
-
-          const pick = unusedPool.splice(idx, 1)[0];
-          const flip = pick.a !== pick.b && Math.random() < 0.5;
-          const a = flip ? pick.b : pick.a;
-          const b = flip ? pick.a : pick.b;
-
-          prevCanonical = pick.canonical;
-          list.push({ a, b, answer: a * b });
+          for (const q of batch) {
+            if (deck.length >= targetCount) break;
+            deck.push(q);
+            lastCanonical = q.canonical;
+          }
         }
-        return list;
+        return deck;
       }
 
-      // Launch Game
+      // Start Game
       function startSession(mode) {
-        if (mode === 'tricky' && getNeedsPracticeFacts().length === 0) {
-          showToast('No slow or missed facts yet — try Custom Practice first!');
-          return;
+        if (mode === 'tricky') {
+          const trickyFacts = getNeedsPracticeFacts();
+          if (trickyFacts.length === 0) {
+            showToast('No slow or missed facts yet — try Custom Practice first!');
+            return;
+          }
         }
 
-        stopGameCompletely();
+        stopAndDiscardSession();
+        const questions = buildQuestionDeck(mode);
+        if (questions.length === 0) return;
 
-        let activeCfg;
-        if (mode === 'mtc') {
-          activeCfg = {
-            tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-            timeLimit: 6,
-            questionCount: 25,
-            showHints: false
-          };
-        } else if (mode === 'tricky') {
-          activeCfg = {
-            tables: [...config.tables],
-            timeLimit: config.timeLimit,
-            questionCount: config.questionCount,
-            showHints: config.showHints
-          };
-        } else {
-          activeCfg = { ...config };
-        }
+        const activeCfg = mode === 'mtc'
+          ? { timeLimit: 6, showHints: false, label: 'MTC Test Mode', tagClass: 'rose' }
+          : mode === 'tricky'
+            ? { timeLimit: config.timeLimit, showHints: config.showHints, label: 'Needs Practice', tagClass: 'amber' }
+            : { timeLimit: config.timeLimit, showHints: config.showHints, label: 'Custom Practice', tagClass: '' };
 
-        const questions = buildQuestions(mode, activeCfg);
         session = {
           active: true,
           paused: false,
@@ -2537,69 +2600,64 @@
         };
 
         const badge = document.getElementById('hudModeBadge');
-        if (mode === 'mtc') {
-          badge.textContent = 'MTC Test Mode';
-          badge.className = 'hud-mode-tag rose';
-        } else if (mode === 'tricky') {
-          badge.textContent = 'Needs Practice';
-          badge.className = 'hud-mode-tag amber';
-        } else {
-          badge.textContent = 'Custom Practice';
-          badge.className = 'hud-mode-tag';
-        }
+        badge.textContent = activeCfg.label;
+        badge.className = 'hud-mode-tag' + (activeCfg.tagClass ? ` ${activeCfg.tagClass}` : '');
+
+        document.getElementById('timerBarBg').style.visibility =
+          activeCfg.timeLimit > 0 ? 'visible' : 'hidden';
 
         switchView('viewGame');
-        displayCurrentQuestion();
+        renderCurrentQuestion();
       }
 
-      function renderDotsGuide(a, b) {
+      // Fixed-height Visual Dot Array Renderer
+      function renderDotsSlot(a, b) {
         const slot = document.getElementById('dotsSlot');
-        const matrix = document.getElementById('dotsMatrix');
-        const label = document.getElementById('dotsLabel');
-
         if (!session.activeCfg.showHints) {
           slot.classList.add('hidden-slot');
           return;
         }
-
         slot.classList.remove('hidden-slot');
+
+        const matrix = document.getElementById('dotsMatrix');
+        const label = document.getElementById('dotsLabel');
         matrix.innerHTML = '';
 
         const rows = Math.min(a, 12);
         const cols = Math.min(b, 12);
-        const pipSize = rows > 9 ? 4 : rows > 6 ? 5 : 6;
-        const rowGap = rows > 9 ? 2 : 3;
-        matrix.style.gap = rowGap + 'px';
+        const dotSize = rows <= 6 ? 8 : rows <= 9 ? 6 : 4.5;
+        const rowGap = rows <= 6 ? 4 : rows <= 9 ? 2.5 : 1.5;
+        matrix.style.gap = `${rowGap}px`;
 
         for (let r = 0; r < rows; r++) {
           const rowEl = document.createElement('div');
           rowEl.className = 'dot-row';
-          rowEl.style.gap = (cols > 9 ? 3 : 4) + 'px';
+          rowEl.style.gap = `${rowGap + 1}px`;
           for (let c = 0; c < cols; c++) {
             const pip = document.createElement('span');
             pip.className = 'dot-pip';
-            pip.style.width = pipSize + 'px';
-            pip.style.height = pipSize + 'px';
+            pip.style.width = `${dotSize}px`;
+            pip.style.height = `${dotSize}px`;
             rowEl.appendChild(pip);
           }
           matrix.appendChild(rowEl);
         }
 
-        label.textContent = `${a} groups of ${b}`;
+        label.textContent = `${a} group${a === 1 ? '' : 's'} of ${b}`;
       }
 
-      function displayCurrentQuestion() {
+      function renderCurrentQuestion() {
         const q = session.questions[session.index];
+        const total = session.questions.length;
+
         session.input = '';
         session.questionResolved = false;
         session.pausedElapsed = 0;
         session.qStartTime = performance.now();
 
-        document.getElementById('hudProgress').textContent =
-          `Q ${session.index + 1} / ${session.questions.length}`;
+        document.getElementById('hudProgress').textContent = `Q ${session.index + 1} / ${total}`;
         document.getElementById('hudScoreNum').textContent = String(session.score);
-        document.getElementById('progressBarFill').style.width =
-          `${(session.index / session.questions.length) * 100}%`;
+        document.getElementById('progressBarFill').style.width = `${(session.index / total) * 100}%`;
 
         document.getElementById('numA').textContent = q.a;
         document.getElementById('numB').textContent = q.b;
@@ -2615,223 +2673,202 @@
         fb.innerHTML = '&nbsp;';
         fb.className = 'feedback-banner';
 
-        renderDotsGuide(q.a, q.b);
-        runQuestionTimer();
+        renderDotsSlot(q.a, q.b);
+
+        clearInterval(session.timerId);
+        if (session.activeCfg.timeLimit > 0) {
+          const fill = document.getElementById('timerBarFill');
+          fill.style.width = '100%';
+          fill.style.backgroundColor = 'var(--emerald)';
+          runQuestionTimer();
+        }
       }
 
       function runQuestionTimer() {
-        clearInterval(session.timerId);
         const limit = session.activeCfg.timeLimit;
-        const barBg = document.getElementById('timerBarBg');
-        const barFill = document.getElementById('timerBarFill');
+        if (!limit || limit <= 0) return;
 
-        if (!limit || limit <= 0) {
-          barBg.style.visibility = 'hidden';
-          return;
-        }
-
-        barBg.style.visibility = 'visible';
-        barFill.style.backgroundColor = 'var(--emerald)';
-
-        const tick = () => {
+        clearInterval(session.timerId);
+        session.timerId = setInterval(() => {
           if (!session.active || session.paused || session.questionResolved) return;
           const elapsed = session.pausedElapsed + (performance.now() - session.qStartTime) / 1000;
           const remaining = Math.max(0, limit - elapsed);
           const pct = (remaining / limit) * 100;
-          barFill.style.width = `${pct}%`;
 
-          if (pct < 25) {
-            barFill.style.backgroundColor = 'var(--amber)';
-          } else if (pct < 55) {
-            barFill.style.backgroundColor = 'var(--blue-mid)';
+          const fill = document.getElementById('timerBarFill');
+          fill.style.width = `${pct}%`;
+          if (pct >= 55) {
+            fill.style.backgroundColor = 'var(--emerald)';
+          } else if (pct >= 25) {
+            fill.style.backgroundColor = 'var(--blue-mid)';
           } else {
-            barFill.style.backgroundColor = 'var(--emerald)';
+            fill.style.backgroundColor = 'var(--amber)';
           }
 
           if (remaining <= 0) {
+            clearInterval(session.timerId);
             lockAndScoreQuestion(true);
           }
-        };
-
-        tick();
-        session.timerId = setInterval(tick, 50);
+        }, 50);
       }
 
-      function lockAndScoreQuestion(timedOut) {
-        if (!session.active || session.paused || session.questionResolved) return;
+      function lockAndScoreQuestion(timedOut = false) {
+        if (!session.active || session.questionResolved) return;
         session.questionResolved = true;
         clearInterval(session.timerId);
-        session.timerId = null;
 
         const q = session.questions[session.index];
-        const elapsed = Math.min(
-          session.activeCfg.timeLimit || 60,
-          +(session.pausedElapsed + (performance.now() - session.qStartTime) / 1000).toFixed(2)
-        );
-
-        const typedVal = session.input === '' ? null : parseInt(session.input, 10);
-        const isCorrect = !timedOut && typedVal === q.answer;
-
-        const slot = document.getElementById('answerSlot');
-        const card = document.getElementById('questionCard');
-        const fb = document.getElementById('feedbackBanner');
-
-        if (isCorrect) {
-          session.score += 1;
-          slot.textContent = String(typedVal);
-          slot.className = 'answer-slot correct';
-          card.className = 'question-card state-correct';
-          fb.textContent = '★ Great job!';
-          fb.className = 'feedback-banner correct';
-          playSound('correct');
-        } else {
-          slot.textContent = typedVal !== null ? String(typedVal) : '–';
-          slot.className = 'answer-slot wrong';
-          card.className = 'question-card state-wrong';
-          fb.textContent = timedOut ? "Time's up!" : 'Not quite!';
-          fb.className = 'feedback-banner wrong';
-          playSound('wrong');
-        }
-
-        document.getElementById('hudScoreNum').textContent = String(session.score);
-
-        // Detect if the child just conquered a previously tricky fact
-        const prevMastery = evaluateFactMastery(q.a, q.b);
-        if (isCorrect && prevMastery.attempts > 0 && prevMastery.acc < 0.85) {
-          session.hadComeback = true;
-        }
-
-        recordResult(q.a, q.b, isCorrect, elapsed);
-
+        const expected = q.a * q.b;
         const limit = session.activeCfg.timeLimit;
+        const rawElapsed = session.pausedElapsed + (performance.now() - session.qStartTime) / 1000;
+        const elapsed = limit > 0 ? Math.min(limit, rawElapsed) : rawElapsed;
+
+        const userVal = session.input === '' ? null : parseInt(session.input, 10);
+        const isCorrect = !timedOut && userVal === expected;
+
         let speedZone = 'fast';
-        if (limit && limit > 0) {
-          const pctRemaining = (Math.max(0, limit - elapsed) / limit) * 100;
-          if (pctRemaining < 25) {
+        if (isCorrect && limit > 0) {
+          const pctLeft = Math.max(0, ((limit - elapsed) / limit) * 100);
+          if (pctLeft < 25) {
             speedZone = 'amber';
-          } else if (pctRemaining < 55) {
+          } else if (pctLeft < 55) {
             speedZone = 'blue';
           }
         }
 
+        const priorMastery = evaluateFactMastery(q.a, q.b);
+        const hadComeback = isCorrect && priorMastery.attempts > 0 && priorMastery.acc < 0.75;
+
+        recordResult(q.a, q.b, isCorrect, elapsed);
         session.results.push({
           a: q.a,
           b: q.b,
-          answer: q.answer,
-          userAnswer: typedVal,
-          correct: isCorrect,
+          expected,
+          userVal,
           timedOut,
-          time: elapsed,
-          speedZone
+          isCorrect,
+          elapsed: +elapsed.toFixed(1),
+          speedZone,
+          hadComeback
         });
 
+        const card = document.getElementById('questionCard');
+        const slot = document.getElementById('answerSlot');
+        const fb = document.getElementById('feedbackBanner');
+
+        if (isCorrect) {
+          session.score += 1;
+          document.getElementById('hudScoreNum').textContent = String(session.score);
+          card.classList.add('state-correct');
+          slot.classList.add('correct');
+          fb.className = 'feedback-banner correct';
+          fb.textContent = speedZone === 'fast' ? 'Brilliant! Super fast!' : 'Correct! Well done!';
+          playSound('correct');
+        } else {
+          card.classList.add('state-wrong');
+          slot.classList.add('wrong');
+          fb.className = 'feedback-banner wrong';
+          if (session.mode === 'mtc') {
+            fb.textContent = timedOut ? 'Time up!' : 'Recorded';
+          } else {
+            fb.textContent = timedOut
+              ? `Time's up! Answer: ${expected}`
+              : `Not quite — ${q.a} × ${q.b} = ${expected}`;
+          }
+          playSound('wrong');
+        }
+
+        const delayMs = isCorrect ? 620 : (session.mode === 'mtc' ? 650 : 1350);
         session.advanceId = setTimeout(() => {
+          if (!session.active || session.paused) return;
           advanceQuestion();
-        }, 850);
+        }, delayMs);
       }
 
       function advanceQuestion() {
-        if (!session.active || session.paused) return;
         session.index += 1;
         if (session.index >= session.questions.length) {
-          completeSession();
+          finishSession();
         } else {
-          displayCurrentQuestion();
+          renderCurrentQuestion();
         }
       }
 
-      function completeSession() {
-        stopGameCompletely();
-        document.getElementById('progressBarFill').style.width = '100%';
+      function finishSession() {
+        clearInterval(session.timerId);
+        clearTimeout(session.advanceId);
+        const results = session.results;
+        const total = results.length;
+        const score = session.score;
+        const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+        const avgTime = total > 0
+          ? results.reduce((sum, r) => sum + r.elapsed, 0) / total
+          : 0;
+        const hadComeback = results.some(r => r.hadComeback);
 
-        const total = session.results.length;
-        const pct = total > 0 ? Math.round((session.score / total) * 100) : 0;
-        const avg = total > 0
-          ? (session.results.reduce((acc, r) => acc + r.time, 0) / total).toFixed(1)
-          : '0.0';
-
-        document.getElementById('sumScoreVal').textContent = `${session.score}/${total}`;
-        document.getElementById('sumAccVal').textContent = `${pct}%`;
-        document.getElementById('sumSpeedVal').textContent = `${avg}s`;
-
-        const h = document.getElementById('summaryHeading');
-        const sub = document.getElementById('summarySubheading');
-        const stars = document.querySelectorAll('#summaryStarsRow .summary-star-svg');
-        const earnedStars = pct === 100 ? 3 : pct >= 70 ? 2 : 1;
-        stars.forEach((starEl, idx) => {
-          starEl.classList.toggle('earned', idx < earnedStars);
-        });
-
-        if (pct === 100) {
-          h.textContent = 'Full Marks! 🏆';
-          sub.textContent = 'Every single question answered right!';
-        } else if (pct >= 80) {
-          h.textContent = 'Great Job! 🌟';
-          sub.textContent = 'So close to perfection! Keep up the brilliant effort.';
-        } else {
-          h.textContent = 'Awesome Effort! 💪';
-          sub.textContent = 'Every round makes your brain stronger — check any tricky ones below.';
-        }
+        session.active = false;
+        session.paused = false;
+        syncPauseBanner();
 
         const newlyUnlocked = evaluateSessionBadges({
           mode: session.mode,
           total,
+          score,
           pct,
-          avgTime: parseFloat(avg),
-          hadComeback: !!session.hadComeback
+          avgTime,
+          hadComeback
         });
 
-        const bannerIcon = document.getElementById('summaryBadgeIcon');
-        const bannerTitle = document.getElementById('summaryBadgeTitle');
-        const bannerSub = document.getElementById('summaryBadgeSub');
-        const unlockedTotal = BADGE_CATALOG.filter(b => !!(stats.badges || {})[b.id]).length;
+        const starCount = pct >= 90 ? 3 : pct >= 65 ? 2 : score > 0 ? 1 : 0;
+        document.querySelectorAll('#summaryStarsRow .summary-star-svg').forEach((svg, idx) => {
+          svg.classList.toggle('earned', idx < starCount);
+        });
 
-        if (newlyUnlocked.length > 0) {
-          const topBadge = newlyUnlocked[0];
-          bannerIcon.innerHTML = topBadge.icon;
-          bannerTitle.textContent = newlyUnlocked.length > 1
-            ? `Badges Earned: ${topBadge.name} (+${newlyUnlocked.length - 1} more!)`
-            : `Badge Earned: ${topBadge.name}`;
-          bannerSub.textContent = `${topBadge.desc} Tap to view your Trophy Cupboard!`;
-        } else {
-          bannerIcon.innerHTML = '<svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
-          bannerTitle.textContent = `Trophy Cupboard: ${unlockedTotal} / ${BADGE_CATALOG.length} Unlocked`;
-          bannerSub.textContent = 'Keep practising to unlock all achievement badges!';
-        }
+        document.getElementById('summaryHeading').textContent =
+          pct === 100 ? 'Perfect Score!' : pct >= 80 ? 'Great Job!' : pct >= 50 ? 'Nice Effort!' : 'Keep Practising!';
+        document.getElementById('summarySubheading').textContent =
+          pct === 100
+            ? 'Unstoppable! Every single answer spot on.'
+            : pct >= 80
+              ? 'So close to perfection! Keep up the brilliant effort.'
+              : 'Every round builds speed and confidence!';
+
+        document.getElementById('sumScoreVal').textContent = `${score}/${total}`;
+        document.getElementById('sumAccVal').textContent = `${pct}%`;
+        document.getElementById('sumSpeedVal').textContent = `${avgTime.toFixed(1)}s`;
 
         const list = document.getElementById('breakdownList');
         list.innerHTML = '';
-        session.results.forEach(r => {
+        results.forEach(r => {
           const row = document.createElement('div');
-          let rowClass = 'breakdown-row';
-          if (!r.correct) {
-            rowClass += ' missed';
+          let cls = 'breakdown-row ';
+          if (!r.isCorrect) {
+            cls += 'missed';
           } else if (r.speedZone === 'amber') {
-            rowClass += ' speed-amber';
+            cls += 'speed-amber';
           } else if (r.speedZone === 'blue') {
-            rowClass += ' speed-blue';
+            cls += 'speed-blue';
           } else {
-            rowClass += ' speed-fast';
+            cls += 'speed-fast';
           }
-          row.className = rowClass;
+          row.className = cls;
 
           const left = document.createElement('span');
-          left.textContent = `${r.a} × ${r.b} = ${r.answer}`;
+          left.textContent = `${r.a} × ${r.b} = ${r.expected}`;
 
           const right = document.createElement('span');
-          if (r.correct) {
-            if (r.speedZone === 'amber') {
-              right.style.color = '#fbbf24';
-            } else if (r.speedZone === 'blue') {
-              right.style.color = '#60a5fa';
-            } else {
-              right.style.color = '#34d399';
-            }
-            right.textContent = `✓ (${r.time.toFixed(1)}s)`;
+          if (r.isCorrect) {
+            right.style.color = r.speedZone === 'amber'
+              ? 'var(--amber-bright)'
+              : r.speedZone === 'blue'
+                ? '#60a5fa'
+                : 'var(--emerald-bright)';
+            right.textContent = `✓ ${r.elapsed}s`;
           } else {
-            right.style.color = '#fb7185';
-            const label = r.timedOut ? 'Time out' : `You: ${r.userAnswer ?? '–'}`;
-            right.textContent = `✗ ${label}`;
+            right.style.color = 'var(--rose-bright)';
+            right.textContent = r.timedOut
+              ? `Time out (${r.elapsed}s)`
+              : `Entered: ${r.userVal}`;
           }
 
           row.appendChild(left);
@@ -2839,189 +2876,219 @@
           list.appendChild(row);
         });
 
+        const badgeIconEl = document.getElementById('summaryBadgeIcon');
+        const badgeTitleEl = document.getElementById('summaryBadgeTitle');
+        const badgeSubEl = document.getElementById('summaryBadgeSub');
+
+        if (newlyUnlocked.length > 0) {
+          const first = newlyUnlocked[0];
+          badgeIconEl.innerHTML = first.icon;
+          badgeTitleEl.textContent = newlyUnlocked.length === 1
+            ? `Badge Earned: ${first.name}!`
+            : `${newlyUnlocked.length} New Badges Earned!`;
+          badgeSubEl.textContent = `${first.desc} Tap to view your Trophy Cupboard.`;
+        } else {
+          const unlockedTotal = BADGE_CATALOG.filter(b => !!(stats.badges || {})[b.id]).length;
+          badgeIconEl.innerHTML = '<svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+          badgeTitleEl.textContent = `Trophy Cupboard (${unlockedTotal}/${BADGE_CATALOG.length} Unlocked)`;
+          badgeSubEl.textContent = 'Keep practising to unlock all achievement badges!';
+        }
+
         refreshHomeUI();
         switchView('viewSummary');
       }
 
-      // Keypad input handler
-      function onKeypadPress(key) {
+      // Numpad input handler
+      function handleKeyInput(key) {
         if (!session.active || session.paused || session.questionResolved) return;
 
         if (key === 'clear') {
           if (session.input.length > 0) {
-            session.input = session.input.slice(0, -1);
             playSound('tap');
-          }
-        } else if (key === 'enter') {
-          if (session.input.length > 0) {
-            lockAndScoreQuestion(false);
+            session.input = session.input.slice(0, -1);
+            document.getElementById('answerSlot').textContent = session.input || '?';
           }
           return;
-        } else if (/^[0-9]$/.test(key)) {
-          if (session.input.length < 3) {
-            session.input += key;
-            playSound('tap');
-          }
         }
 
-        const slot = document.getElementById('answerSlot');
-        slot.textContent = session.input === '' ? '?' : session.input;
+        if (key === 'enter') {
+          if (session.input.length === 0) return;
+          lockAndScoreQuestion(false);
+          return;
+        }
+
+        if (/^[0-9]$/.test(key) && session.input.length < 3) {
+          playSound('tap');
+          session.input += key;
+          document.getElementById('answerSlot').textContent = session.input;
+        }
       }
 
-      // Scroll-safe instant pointer handling on numpad
-      const DRAG_THRESHOLD_PX = 10;
-      document.querySelectorAll('#numpadGrid .pad-key').forEach(btn => {
-        let pointerId = null;
+      // Scroll-safe Numpad touch/click binding
+      (function bindNumpad() {
+        const grid = document.getElementById('numpadGrid');
         let startX = 0;
         let startY = 0;
-        let dragged = false;
+        let moved = false;
+        let activeBtn = null;
 
-        btn.addEventListener('pointerdown', e => {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          pointerId = e.pointerId;
+        grid.addEventListener('pointerdown', e => {
+          const btn = e.target.closest('.pad-key');
+          if (!btn) return;
           startX = e.clientX;
           startY = e.clientY;
-          dragged = false;
+          moved = false;
+          activeBtn = btn;
           btn.classList.add('pressed');
         });
 
-        btn.addEventListener('pointermove', e => {
-          if (e.pointerId !== pointerId) return;
-          if (
-            Math.abs(e.clientX - startX) > DRAG_THRESHOLD_PX ||
-            Math.abs(e.clientY - startY) > DRAG_THRESHOLD_PX
-          ) {
-            dragged = true;
-            btn.classList.remove('pressed');
+        grid.addEventListener('pointermove', e => {
+          if (!activeBtn) return;
+          if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+            moved = true;
+            activeBtn.classList.remove('pressed');
+            activeBtn = null;
           }
         });
 
-        btn.addEventListener('pointerup', e => {
-          if (e.pointerId !== pointerId) return;
+        grid.addEventListener('pointerup', e => {
+          if (!activeBtn) return;
+          const btn = activeBtn;
           btn.classList.remove('pressed');
-          pointerId = null;
-          if (!dragged) {
+          activeBtn = null;
+          if (!moved) {
             e.preventDefault();
-            onKeypadPress(btn.dataset.key);
+            handleKeyInput(btn.dataset.key);
           }
         });
 
-        btn.addEventListener('pointercancel', () => {
-          pointerId = null;
-          dragged = true;
-          btn.classList.remove('pressed');
+        grid.addEventListener('pointercancel', () => {
+          if (activeBtn) {
+            activeBtn.classList.remove('pressed');
+            activeBtn = null;
+          }
         });
-      });
+      })();
 
-      // Physical keyboard backup
+      // Physical keyboard support
       document.addEventListener('keydown', e => {
         if (!document.getElementById('viewGame').classList.contains('active')) return;
         if (e.key >= '0' && e.key <= '9') {
           e.preventDefault();
-          onKeypadPress(e.key);
+          handleKeyInput(e.key);
         } else if (e.key === 'Backspace' || e.key === 'Delete') {
           e.preventDefault();
-          onKeypadPress('clear');
+          handleKeyInput('clear');
         } else if (e.key === 'Enter') {
           e.preventDefault();
-          onKeypadPress('enter');
+          handleKeyInput('enter');
         }
       });
 
-      // Heatmap grid rendering (1–12 product badges matching Maths Star screenshot)
+      // Heatmap Renderer
       function renderHeatmap() {
         const container = document.getElementById('heatmapScroll');
+        const nowMs = Date.now();
         const table = document.createElement('table');
         table.className = 'heatmap-grid';
 
         const thead = document.createElement('thead');
-        const topRow = document.createElement('tr');
+        const headRow = document.createElement('tr');
         const corner = document.createElement('th');
         corner.className = 'corner';
         corner.textContent = '×';
-        topRow.appendChild(corner);
-        for (let b = 1; b <= 12; b++) {
+        headRow.appendChild(corner);
+
+        for (let c = 1; c <= 12; c++) {
           const th = document.createElement('th');
-          th.textContent = b;
-          topRow.appendChild(th);
+          th.textContent = c;
+          headRow.appendChild(th);
         }
-        thead.appendChild(topRow);
+        thead.appendChild(headRow);
         table.appendChild(thead);
 
         const tbody = document.createElement('tbody');
-        const nowMs = Date.now();
-        for (let a = 1; a <= 12; a++) {
+        for (let r = 1; r <= 12; r++) {
           const tr = document.createElement('tr');
           const rowHdr = document.createElement('th');
-          rowHdr.textContent = a;
+          rowHdr.textContent = r;
           tr.appendChild(rowHdr);
 
-          for (let b = 1; b <= 12; b++) {
+          for (let c = 1; c <= 12; c++) {
             const td = document.createElement('td');
-            const mastery = evaluateFactMastery(a, b, nowMs);
-            td.textContent = String(a * b);
+            td.textContent = r * c;
+            const m = evaluateFactMastery(r, c, nowMs);
 
-            if (mastery.attempts === 0) {
+            if (m.attempts === 0) {
               td.className = 'hm-empty';
-            } else if (mastery.acc >= 0.85 && mastery.avg <= 5.5) {
+              td.title = `${r} × ${c} = ${r * c} (Not practised yet)`;
+            } else if (m.acc >= 0.85 && m.avg <= 5.5) {
               td.className = 'hm-fast';
-              td.title = `${a}×${b}: ${Math.round(mastery.acc * 100)}% • ${mastery.avg.toFixed(1)}s`;
-            } else if (mastery.acc >= 0.65) {
+              td.title = `${r} × ${c} = ${r * c} • Mastered (${Math.round(m.acc * 100)}%, ${m.avg.toFixed(1)}s)`;
+            } else if (m.acc >= 0.65) {
               td.className = 'hm-mid';
-              td.title = `${a}×${b}: ${Math.round(mastery.acc * 100)}% • ${mastery.avg.toFixed(1)}s`;
+              td.title = `${r} × ${c} = ${r * c} • Needs Practice (${Math.round(m.acc * 100)}%, ${m.avg.toFixed(1)}s)`;
             } else {
               td.className = 'hm-slow';
-              td.title = `${a}×${b}: ${Math.round(mastery.acc * 100)}% • ${mastery.avg.toFixed(1)}s`;
+              td.title = `${r} × ${c} = ${r * c} • Tricky (${Math.round(m.acc * 100)}%, ${m.avg.toFixed(1)}s)`;
             }
             tr.appendChild(td);
           }
           tbody.appendChild(tr);
         }
         table.appendChild(tbody);
+
         container.innerHTML = '';
         container.appendChild(table);
       }
 
-      // Copy permalink (iframe-safe without triggering Clipboard permissions policy errors)
+      // Iframe-safe clipboard helper
       function fallbackCopyText(text) {
-        const tempInput = document.createElement('textarea');
-        tempInput.value = text;
-        tempInput.setAttribute('readonly', '');
-        tempInput.style.position = 'fixed';
-        tempInput.style.top = '0';
-        tempInput.style.left = '-9999px';
-        document.body.appendChild(tempInput);
-        tempInput.focus();
-        tempInput.select();
-        tempInput.setSelectionRange(0, text.length);
-        let copied = false;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
         try {
-          copied = document.execCommand('copy');
+          document.execCommand('copy');
+          showToast('Copied to clipboard!');
         } catch (err) {
-          copied = false;
+          showToast('Copy failed — please select and copy manually.');
         }
-        document.body.removeChild(tempInput);
-        showToast(copied ? 'Link copied to clipboard!' : 'Press Ctrl+C / Copy on the setup link box');
+        document.body.removeChild(ta);
+      }
+
+      function copyTextSafe(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMsg || 'Copied to clipboard!'))
+            .catch(() => fallbackCopyText(text));
+        } else {
+          fallbackCopyText(text);
+        }
       }
 
       function copyShareUrl() {
-        const url = buildPermalink();
-        const field = document.getElementById('permalinkField');
-        if (field) field.value = url;
-
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(url)
-            .then(() => showToast('Link copied to clipboard!'))
-            .catch(() => fallbackCopyText(url));
-        } else {
-          fallbackCopyText(url);
-        }
+        copyTextSafe(buildPermalink(), 'Shareable setup link copied!');
       }
 
-      // Event bindings
+      // Navigation & Control Listeners
       document.getElementById('btnLogoHome').addEventListener('click', () => {
-        stopGameCompletely();
+        if (session.active && !session.paused) pauseActiveGame();
         switchView('viewHome');
+      });
+
+      document.getElementById('btnCloseView').addEventListener('click', () => {
+        if (session.active && !session.paused) pauseActiveGame();
+        switchView('viewHome');
+      });
+
+      document.getElementById('btnResumePlay').addEventListener('click', () => {
+        resumePausedGame();
       });
 
       document.getElementById('btnToggleSound').addEventListener('click', () => {
@@ -3031,26 +3098,22 @@
         btn.innerHTML = soundOn
           ? '<svg class="icon-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
           : '<svg class="icon-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+        if (soundOn) playSound('tap');
+      });
+
+      document.getElementById('btnOpenTrophies').addEventListener('click', () => {
+        if (session.active && !session.paused) pauseActiveGame();
+        renderTrophyCupboard();
+        switchView('viewTrophies');
       });
 
       document.getElementById('btnOpenHeatmap').addEventListener('click', () => {
-        pauseGameIfActive();
+        if (session.active && !session.paused) pauseActiveGame();
         renderHeatmap();
         switchView('viewProgress');
       });
 
-      document.getElementById('btnCloseView').addEventListener('click', () => {
-        const currentView = document.querySelector('.view.active')?.id;
-        if ((currentView === 'viewProgress' || currentView === 'viewTrophies') && session.active && session.paused) {
-          resumePausedGame();
-          return;
-        }
-        stopGameCompletely();
-        switchView('viewHome');
-      });
-
-      document.getElementById('btnResumePlay').addEventListener('click', resumePausedGame);
-
+      // Mode Cards
       document.getElementById('btnPlayCustom').addEventListener('click', e => {
         if (e.target.closest('#btnCardConfigure')) return;
         startSession('custom');
@@ -3058,67 +3121,80 @@
 
       document.getElementById('btnCardConfigure').addEventListener('click', e => {
         e.stopPropagation();
-        pauseGameIfActive();
+        if (session.active && !session.paused) pauseActiveGame();
         renderSettings();
         switchView('viewSettings');
       });
 
-      document.getElementById('btnPlayTricky').addEventListener('click', () => startSession('tricky'));
-      document.getElementById('btnPlayMTC').addEventListener('click', () => startSession('mtc'));
+      document.getElementById('btnPlayTricky').addEventListener('click', () => {
+        startSession('tricky');
+      });
+
+      document.getElementById('btnPlayMTC').addEventListener('click', () => {
+        startSession('mtc');
+      });
 
       document.getElementById('btnShareHome').addEventListener('click', copyShareUrl);
-      document.getElementById('btnShareSettings').addEventListener('click', copyShareUrl);
 
+      // Settings View Controls
       document.getElementById('btnSettingsCloseX').addEventListener('click', () => {
-        if (session.active && session.paused) {
-          resumePausedGame();
-        } else {
-          switchView('viewHome');
-        }
+        switchView('viewHome');
       });
 
       document.getElementById('btnPresetAll').addEventListener('click', () => {
+        playSound('tap');
         config.tables = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-        renderSettings();
         saveConfig();
+        renderSettings();
       });
 
       document.getElementById('btnPresetStarter').addEventListener('click', () => {
+        playSound('tap');
         config.tables = [2, 5, 10];
-        renderSettings();
         saveConfig();
+        renderSettings();
       });
 
       document.getElementById('btnPresetDefault').addEventListener('click', () => {
+        playSound('tap');
         config.tables = [3, 4, 6];
-        renderSettings();
         saveConfig();
+        renderSettings();
       });
 
       document.querySelectorAll('#timeChoiceGrid .opt-pill').forEach(btn => {
         btn.addEventListener('click', () => {
+          playSound('tap');
           config.timeLimit = parseInt(btn.dataset.time, 10);
-          renderSettings();
           saveConfig();
+          renderSettings();
         });
       });
 
       document.querySelectorAll('#countChoiceGrid .opt-pill').forEach(btn => {
         btn.addEventListener('click', () => {
+          playSound('tap');
           config.questionCount = parseInt(btn.dataset.count, 10);
-          renderSettings();
           saveConfig();
+          renderSettings();
         });
       });
 
       document.getElementById('chkShowHints').addEventListener('change', e => {
-        config.showHints = e.target.checked;
+        config.showHints = !!e.target.checked;
         saveConfig();
       });
 
+      document.getElementById('btnShareSettings').addEventListener('click', copyShareUrl);
+
       document.getElementById('btnSettingsStart').addEventListener('click', () => {
-        saveConfig();
         startSession('custom');
+      });
+
+      // Summary View Controls
+      document.getElementById('summaryBadgeBanner').addEventListener('click', () => {
+        renderTrophyCupboard();
+        switchView('viewTrophies');
       });
 
       document.getElementById('btnSummaryReplay').addEventListener('click', () => {
@@ -3131,27 +3207,52 @@
       });
 
       document.getElementById('btnSummaryHome').addEventListener('click', () => {
-        stopGameCompletely();
         switchView('viewHome');
       });
 
-      document.getElementById('btnProgressBack').addEventListener('click', () => {
-        if (session.active && session.paused) {
-          resumePausedGame();
-        } else {
-          switchView('viewHome');
+      // Trophy Cupboard Controls + Export/Import Backup
+      document.getElementById('btnExportProgress').addEventListener('click', () => {
+        try {
+          const payload = btoa(unescape(encodeURIComponent(JSON.stringify(stats))));
+          copyTextSafe(payload, 'Backup code copied! Paste it in Restore Code on any device/app.');
+        } catch (e) {
+          showToast('Could not generate backup code.');
         }
       });
 
-      document.getElementById('btnOpenTrophies').addEventListener('click', () => {
-        pauseGameIfActive();
-        renderTrophyCupboard();
-        switchView('viewTrophies');
+      document.getElementById('btnToggleImportBox').addEventListener('click', () => {
+        const wrap = document.getElementById('importBoxWrap');
+        wrap.style.display = wrap.style.display === 'none' ? 'flex' : 'none';
       });
 
-      document.getElementById('summaryBadgeBanner').addEventListener('click', () => {
-        renderTrophyCupboard();
-        switchView('viewTrophies');
+      document.getElementById('btnApplyImport').addEventListener('click', () => {
+        const raw = document.getElementById('importProgressInput').value.trim();
+        if (!raw) {
+          showToast('Please paste a backup code first.');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+          if (!parsed || typeof parsed !== 'object' || typeof parsed.facts !== 'object') {
+            throw new Error('Invalid format');
+          }
+          stats = {
+            totalStars: parsed.totalStars || 0,
+            facts: parsed.facts || {},
+            badges: parsed.badges || {},
+            sessionDates: Array.isArray(parsed.sessionDates) ? parsed.sessionDates : [],
+            totalSessions: parsed.totalSessions || 0,
+            lastSessionAcc: parsed.lastSessionAcc
+          };
+          saveStats();
+          refreshHomeUI();
+          renderTrophyCupboard();
+          document.getElementById('importProgressInput').value = '';
+          document.getElementById('importBoxWrap').style.display = 'none';
+          showToast('Progress, trophies & heatmap restored!');
+        } catch (e) {
+          showToast('That backup code is not valid — check you copied the whole text.');
+        }
       });
 
       document.getElementById('btnTrophiesBack').addEventListener('click', () => {
@@ -3162,12 +3263,7 @@
         }
       });
 
-      document.getElementById('btnClearHistory').addEventListener('click', () => {
-        stats = { totalStars: 0, facts: {}, badges: {}, sessionDates: [], totalSessions: 0 };
-        saveStats();
-        renderHeatmap();
-        refreshHomeUI();
-        showToast('Practice history reset');
+      document.getElementById('btnTrophiesCloseX').addEventListener('click', () => {
         if (session.active && session.paused) {
           resumePausedGame();
         } else {
@@ -3175,9 +3271,104 @@
         }
       });
 
-      // Boot
+      // Heatmap View Controls
+      let confirmResetPending = false;
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        const btn = document.getElementById('btnClearHistory');
+        if (!confirmResetPending) {
+          confirmResetPending = true;
+          btn.querySelector('span').textContent = 'Tap again to confirm reset';
+          setTimeout(() => {
+            confirmResetPending = false;
+            btn.querySelector('span').textContent = 'Reset History Data';
+          }, 3000);
+          return;
+        }
+        confirmResetPending = false;
+        btn.querySelector('span').textContent = 'Reset History Data';
+        stats = { totalStars: 0, facts: {}, badges: {}, sessionDates: [], totalSessions: 0 };
+        saveStats();
+        refreshHomeUI();
+        renderHeatmap();
+        showToast('History reset.');
+      });
+
+      document.getElementById('btnProgressBack').addEventListener('click', () => {
+        if (session.active && session.paused) {
+          resumePausedGame();
+        } else {
+          switchView('viewHome');
+        }
+      });
+
+      // PWA Full-Screen Home Screen Setup
+      function setupPWA() {
+        try {
+          const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#f43f5e"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><polygon points="278 86 126 286 256 286 234 426 386 226 256 226 278 86" fill="#fef3c7"/></svg>`;
+          const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+          const appleLink = document.getElementById('appleTouchIcon');
+          if (appleLink) appleLink.href = iconDataUrl;
+
+          const startUrl = window.location.protocol.startsWith('http')
+            ? window.location.href.split('#')[0]
+            : './';
+
+          const manifest = {
+            name: 'Maths Star — UK MTC Practice',
+            short_name: 'Maths Star',
+            start_url: startUrl,
+            display: 'standalone',
+            background_color: '#111827',
+            theme_color: '#162033',
+            icons: [
+              { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestLink = document.getElementById('pwaManifestLink');
+          if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+        } catch (e) {}
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        let deferredPrompt = null;
+        const banner = document.getElementById('installBanner');
+        const installBtn = document.getElementById('btnInstallApp');
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+        window.addEventListener('beforeinstallprompt', e => {
+          e.preventDefault();
+          deferredPrompt = e;
+          banner.classList.add('visible');
+        });
+
+        if (isIOS) {
+          document.getElementById('installBannerDesc').textContent =
+            'Tap Share (↑) in Safari, then "Add to Home Screen" for full-screen mode.';
+          installBtn.textContent = 'How';
+          banner.classList.add('visible');
+        }
+
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              banner.classList.remove('visible');
+            }
+            deferredPrompt = null;
+          } else {
+            showToast('Open browser menu (⋮ or Share) → Add to Home Screen.');
+          }
+        });
+      }
+
+      // Initialize
       refreshHomeUI();
       refreshPermalinkField();
+      setupPWA();
     })();
   </script>
 </body>
